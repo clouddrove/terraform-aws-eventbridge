@@ -1,5 +1,5 @@
 locals {
-  event_bus_name = var.create_bus ? coalesce(var.bus_name, module.labels.id) : coalesce(var.bus_name, "default")
+  event_bus_name = var.create && var.create_bus ? aws_cloudwatch_event_bus.this[0].name : coalesce(var.bus_name, "default")
   tags           = merge(module.labels.tags, var.tags)
   eventbridge_rules = flatten([
     for index, rule in var.rules :
@@ -39,7 +39,7 @@ module "labels" {
 resource "aws_cloudwatch_event_bus" "this" {
   count = var.create && var.create_bus ? 1 : 0
 
-  name               = local.event_bus_name
+  name               = coalesce(var.bus_name, module.labels.id)
   description        = var.bus_description
   event_source_name  = var.event_source_name
   kms_key_identifier = var.kms_key_identifier
@@ -55,8 +55,8 @@ resource "aws_cloudwatch_event_bus" "this" {
   dynamic "log_config" {
     for_each = var.bus_log_config != null ? [var.bus_log_config] : []
     content {
-      include_detail = lookup(log_config.value, "include_detail", null)
-      level          = lookup(log_config.value, "level", null)
+      include_detail = log_config.value.include_detail
+      level          = log_config.value.level
     }
   }
 }
@@ -74,8 +74,7 @@ resource "aws_cloudwatch_event_rule" "this" {
   event_bus_name = local.event_bus_name
 
   description         = lookup(each.value, "description", null)
-  is_enabled          = lookup(each.value, "state", null) == null ? lookup(each.value, "enabled", true) : null
-  state               = lookup(each.value, "state", null)
+  state               = lookup(each.value, "state", null) != null ? each.value.state : (lookup(each.value, "enabled", true) ? "ENABLED" : "DISABLED")
   event_pattern       = lookup(each.value, "event_pattern", null)
   schedule_expression = lookup(each.value, "schedule_expression", null)
   role_arn            = lookup(each.value, "role_arn", null)
@@ -240,8 +239,8 @@ resource "aws_cloudwatch_event_endpoint" "this" {
   for_each = var.create && var.create_endpoints ? var.endpoints : {}
 
   name        = each.key
-  description = lookup(each.value, "description", null)
-  role_arn    = lookup(each.value, "role_arn", null)
+  description = each.value.description
+  role_arn    = each.value.role_arn
 
   dynamic "event_bus" {
     for_each = each.value.event_bus_arns

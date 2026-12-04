@@ -89,6 +89,16 @@ variable "bus_log_config" {
     include_detail = optional(string)
   })
   default = null
+
+  validation {
+    condition     = var.bus_log_config == null ? true : (var.bus_log_config.level == null || contains(["OFF", "ERROR", "INFO", "TRACE"], coalesce(var.bus_log_config.level, "OFF")))
+    error_message = "bus_log_config.level must be one of OFF, ERROR, INFO, or TRACE."
+  }
+
+  validation {
+    condition     = var.bus_log_config == null ? true : (var.bus_log_config.include_detail == null || contains(["NONE", "FULL"], coalesce(var.bus_log_config.include_detail, "NONE")))
+    error_message = "bus_log_config.include_detail must be either NONE or FULL."
+  }
 }
 
 #######################
@@ -125,6 +135,16 @@ variable "endpoints" {
   validation {
     condition     = alltrue([for endpoint in values(var.endpoints) : length(endpoint.event_bus_arns) == 2])
     error_message = "Each global endpoint must specify exactly two event_bus_arns."
+  }
+
+  validation {
+    condition     = alltrue([for endpoint in values(var.endpoints) : endpoint.replication_state == null || contains(["ENABLED", "DISABLED"], coalesce(endpoint.replication_state, "DISABLED"))])
+    error_message = "replication_state must be either ENABLED or DISABLED."
+  }
+
+  validation {
+    condition     = alltrue([for endpoint in values(var.endpoints) : endpoint.replication_state != "ENABLED" || (endpoint.role_arn != null && endpoint.role_arn != "")])
+    error_message = "role_arn must be provided when replication_state is ENABLED."
   }
 }
 

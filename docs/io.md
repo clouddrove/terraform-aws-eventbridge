@@ -15,12 +15,12 @@
 | create\_role | Controls whether IAM role for Lambda Function should be created | `bool` | `true` | no |
 | create\_rules | Controls whether EventBridge Rule resources should be created | `bool` | `true` | no |
 | create\_targets | Controls whether EventBridge Target resources should be created | `bool` | `true` | no |
-| environment | Environment (e.g. `prod`, `dev`, `staging`). | `string` | `""` | no |
 | endpoints | Global endpoint definitions; each requires two event bus ARNs, a primary Route 53 health check ARN, and a secondary Region. | `map(object(...))` | `{}` | no |
+| environment | Environment (e.g. `prod`, `dev`, `staging`). | `string` | `""` | no |
 | event\_source\_name | Partner event source name to associate with the event bus; it must match `bus_name`. | `string` | `null` | no |
 | extra\_tags | Additional tags (e.g. map(`BusinessUnit`,`XYZ`). | `map(string)` | `{}` | no |
-| label\_order | Label order, e.g. `name`,`application`. | `list(any)` | `[]` | no |
 | kms\_key\_identifier | Customer managed KMS key identifier for encrypting events on the event bus. | `string` | `null` | no |
+| label\_order | Label order, e.g. `name`,`application`. | `list(any)` | `[]` | no |
 | name | Name  (e.g. `app` or `cluster`). | `string` | `""` | no |
 | permissions | A map of objects with EventBridge Permission definitions. | `map(any)` | `{}` | no |
 | repository | Terraform current module repo | `string` | `"https://github.com/clouddrove/terraform-aws-eventbridge"` | no |
