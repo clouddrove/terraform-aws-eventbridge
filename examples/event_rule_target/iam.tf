@@ -1,6 +1,6 @@
 module "iam-role" {
   source  = "clouddrove/iam-role/aws"
-  version = "1.4.0"
+  version = "1.5.0"
 
   name               = "iam-role"
   environment        = "eventbridge"
